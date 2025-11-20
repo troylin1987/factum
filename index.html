@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Facts Clock</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #4a4a4a;
+            font-family: 'Orbitron', monospace;
+            overflow: hidden;
+        }
+        
+        .clock-container {
+            width: 90vw;
+            max-width: 1400px;
+            height: 85vh;
+            max-height: 800px;
+            min-height: 400px;
+            background: linear-gradient(145deg, #3a3a3a, #2a2a2a);
+            border-radius: clamp(15px, 2vw, 30px);
+            padding: clamp(15px, 2vw, 30px);
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .display-frame {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border-radius: clamp(10px, 1.5vw, 20px);
+            padding: clamp(20px, 3vw, 40px);
+            box-shadow: 
+                inset 0 4px 20px rgba(0,0,0,0.8),
+                inset 0 -2px 5px rgba(255,255,255,0.05);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .power-light {
+            position: absolute;
+            top: clamp(15px, 2vh, 25px);
+            right: clamp(15px, 2vw, 30px);
+            width: clamp(10px, 1vw, 14px);
+            height: clamp(10px, 1vw, 14px);
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0,255,136,0.8);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .date-display {
+            color: #00ff88;
+            font-size: clamp(16px, 2.5vw, 28px);
+            font-weight: 700;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0,255,136,0.5);
+            letter-spacing: 2px;
+            margin-bottom: clamp(10px, 2vh, 20px);
+        }
+        
+        .clock-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(5px, 1vw, 15px);
+            flex: 1;
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        .digit-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .digit {
+            font-size: clamp(60px, 15vw, 180px);
+            font-weight: 900;
+            color: #00ff88;
+            text-shadow: 
+                0 0 20px rgba(0,255,136,0.8),
+                0 0 40px rgba(0,255,136,0.4);
+            font-family: 'Orbitron', monospace;
+            line-height: 1;
+            transition: transform 0.3s ease;
+        }
+        
+        .digit.flip-animation {
+            animation: flipDigit 0.6s ease-in-out;
+        }
+        
+        @keyframes flipDigit {
+            0% {
+                transform: rotateX(0deg) scale(1);
+                opacity: 1;
+            }
+            49% {
+                transform: rotateX(90deg) scale(0.8);
+                opacity: 0.3;
+            }
+            50% {
+                transform: rotateX(-90deg) scale(0.8);
+                opacity: 0.3;
+            }
+            100% {
+                transform: rotateX(0deg) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .colon {
+            font-size: clamp(60px, 15vw, 180px);
+            font-weight: 900;
+            color: #00ff88;
+            text-shadow: 
+                0 0 20px rgba(0,255,136,0.8),
+                0 0 40px rgba(0,255,136,0.4);
+            line-height: 1;
+            animation: blinkColon 2s infinite;
+        }
+        
+        @keyframes blinkColon {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .fact-display {
+            color: #00ff88;
+            font-size: clamp(14px, 2vw, 20px);
+            text-align: center;
+            text-shadow: 0 0 8px rgba(0,255,136,0.4);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            line-height: 1.6;
+            padding: clamp(10px, 2vh, 20px) clamp(15px, 3vw, 40px);
+            min-height: clamp(50px, 10vh, 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        #fact-text {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        #fact-text.show {
+            opacity: 1;
+        }
+        
+        .typing-effect {
+            display: inline;
+            border-right: 2px solid #00ff88;
+            animation: blink-caret 0.75s step-end infinite;
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #00ff88; }
+        }
+        
+        /* Mobile adjustments */
+        @media (max-width: 768px) {
+            .clock-container {
+                width: 95vw;
+                height: 90vh;
+            }
+            
+            .digit {
+                font-size: clamp(50px, 12vw, 100px);
+            }
+            
+            .colon {
+                font-size: clamp(50px, 12vw, 100px);
+            }
+            
+            .fact-display {
+                font-size: clamp(12px, 2.5vw, 16px);
+            }
+        }
+
+        /* Portrait orientation */
+        @media (orientation: portrait) {
+            .clock-display {
+                margin: clamp(20px, 5vh, 40px) 0;
+            }
+        }
+
+        /* Small screens */
+        @media (max-height: 500px) {
+            .clock-container {
+                height: 95vh;
+            }
+            
+            .date-display {
+                font-size: clamp(12px, 2vw, 18px);
+                margin-bottom: 5px;
+            }
+            
+            .fact-display {
+                font-size: clamp(10px, 1.5vw, 14px);
+                padding: 5px 10px;
+                min-height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="display-frame">
+            <div class="power-light"></div>
+            
+            <div class="date-display" id="date-display"></div>
+            
+            <div class="clock-display" id="clock-display">
+                <div class="digit-container">
+                    <span class="digit" id="hour1">0</span>
+                </div>
+                <div class="digit-container">
+                    <span class="digit" id="hour2">0</span>
+                </div>
+                <span class="colon">:</span>
+                <div class="digit-container">
+                    <span class="digit" id="min1">0</span>
+                </div>
+                <div class="digit-container">
+                    <span class="digit" id="min2">0</span>
+                </div>
+            </div>
+            
+            <div class="fact-display">
+                <div id="fact-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let facts = [];
+        let currentMinute = -1;
+        let lastFactIndex = -1;
+        let isTyping = false;
+
+        // Load facts from JSON file
+        async function loadFacts() {
+            try {
+                const response = await fetch('facts.json');
+                const data = await response.json();
+                facts = data.facts;
+                console.log(`Loaded ${facts.length} facts successfully`);
+            } catch (error) {
+                console.error('Error loading facts:', error);
+                facts = ['Error loading facts. Please check facts.json file.'];
+            }
+        }
+
+        // Format date
+        function formatDate(date) {
+            const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
+            return date.toLocaleDateString('en-GB', options).replace(',', '');
+        }
+
+        // Get random fact
+        function getRandomFact() {
+            if (facts.length === 0) return '';
+            
+            let index;
+            do {
+                index = Math.floor(Math.random() * facts.length);
+            } while (index === lastFactIndex && facts.length > 1);
+            
+            lastFactIndex = index;
+            return facts[index];
+        }
+
+        // Type fact with animation
+        async function displayFact(fact) {
+            const factText = document.getElementById('fact-text');
+            
+            // Fade out
+            factText.classList.remove('show');
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Update text
+            factText.textContent = fact;
+            
+            // Fade in
+            factText.classList.add('show');
+        }
+
+        // Update digit with flip animation
+        function updateDigit(elementId, newValue) {
+            const element = document.getElementById(elementId);
+            const currentValue = element.textContent;
+            
+            if (currentValue !== newValue) {
+                element.classList.add('flip-animation');
+                
+                setTimeout(() => {
+                    element.textContent = newValue;
+                }, 300);
+                
+                setTimeout(() => {
+                    element.classList.remove('flip-animation');
+                }, 600);
+            }
+        }
+
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            
+            // Update date
+            document.getElementById('date-display').textContent = formatDate(now);
+            
+            // Get time components
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            // Update digits with animation
+            updateDigit('hour1', hours[0]);
+            updateDigit('hour2', hours[1]);
+            updateDigit('min1', minutes[0]);
+            updateDigit('min2', minutes[1]);
+            
+            // Update fact every minute
+            const currentMinuteNow = now.getMinutes();
+            if (currentMinuteNow !== currentMinute && !isTyping && facts.length > 0) {
+                currentMinute = currentMinuteNow;
+                isTyping = true;
+                const fact = getRandomFact();
+                displayFact(fact).then(() => {
+                    isTyping = false;
+                });
+            }
+        }
+
+        // Initialize
+        async function init() {
+            await loadFacts();
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Display initial fact
+            if (facts.length > 0) {
+                const fact = getRandomFact();
+                setTimeout(() => {
+                    displayFact(fact);
+                }, 1000);
+            }
+        }
+
+        // Start the application
+        init();
+    </script>
+</body>
+</html>
